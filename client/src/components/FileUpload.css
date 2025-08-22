@@ -73,6 +73,54 @@
   border: 1px solid #f5c6cb;
 }
 
+.ai-configuration {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 10px;
+}
+
+.ai-provider-selector,
+.ai-model-selector {
+  text-align: left;
+}
+
+.ai-provider-selector label,
+.ai-model-selector label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: bold;
+  color: #333;
+  font-size: 0.9rem;
+}
+
+.ai-provider-selector select,
+.ai-model-selector select {
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  background: white;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.ai-provider-selector select:focus,
+.ai-model-selector select:focus {
+  border-color: #2a5298;
+}
+
+@media (max-width: 768px) {
+  .ai-configuration {
+    grid-template-columns: 1fr;
+  }
+}
+
 .data-type-selector {
   margin-bottom: 2rem;
   text-align: left;

@@ -7,42 +7,54 @@ interface FileUploadProps {
   onAnalysisError: (error: any, file?: File, dataType?: string) => void;
 }
 
-interface AIStatus {
-  provider: string;
-  available: boolean;
-  supportedProviders: string[];
+interface AIModels {
+  [provider: string]: string[];
 }
 
 const FileUpload: React.FC<FileUploadProps> = ({ onUploadStart, onAnalysisComplete, onAnalysisError }) => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [dataType, setDataType] = useState('players');
   const [error, setError] = useState<string | null>(null);
-  const [aiStatus, setAiStatus] = useState<AIStatus | null>(null);
+  const [selectedProvider, setSelectedProvider] = useState('openai');
+  const [selectedModel, setSelectedModel] = useState('gpt-3.5-turbo');
+  const [availableModels, setAvailableModels] = useState<AIModels>({});
 
   useEffect(() => {
     fetchAIStatus();
+    fetchAvailableModels();
   }, []);
+
+  useEffect(() => {
+    // Update selected model when provider changes
+    if (availableModels[selectedProvider]) {
+      setSelectedModel(availableModels[selectedProvider][0]);
+    }
+  }, [selectedProvider, availableModels]);
 
   const fetchAIStatus = async () => {
     try {
       const response = await fetch('http://localhost:5000/api/ai-status');
       if (response.ok) {
         const status = await response.json();
-        setAiStatus(status);
+        setSelectedProvider(status.provider); // Set initial provider from backend
       }
     } catch (error) {
       console.error('Failed to fetch AI status:', error);
     }
   };
 
-  const getProviderDisplayName = (provider: string) => {
-    switch (provider) {
-      case 'openai': return '🌐 OpenAI';
-      case 'ollama': return '🏠 Ollama (Local)';
-      case 'lmstudio': return '🖥️ LM Studio (Local)';
-      default: return provider;
+  const fetchAvailableModels = async () => {
+    try {
+      const response = await fetch('http://localhost:5000/api/ai-models');
+      if (response.ok) {
+        const models = await response.json();
+        setAvailableModels(models);
+      }
+    } catch (error) {
+      console.error('Failed to fetch available models:', error);
     }
   };
+
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -68,6 +80,8 @@ const FileUpload: React.FC<FileUploadProps> = ({ onUploadStart, onAnalysisComple
     const formData = new FormData();
     formData.append('csvFile', selectedFile);
     formData.append('dataType', dataType);
+    formData.append('provider', selectedProvider);
+    formData.append('model', selectedModel);
 
     try {
       const response = await fetch('http://localhost:5000/api/upload', {
@@ -107,17 +121,25 @@ const FileUpload: React.FC<FileUploadProps> = ({ onUploadStart, onAnalysisComple
         <h2>📊 Upload Your Organization Data</h2>
         <p>Upload CSV files from Out of the Park Baseball for AI analysis</p>
         
-        {aiStatus && (
-          <div className="ai-status">
-            <div className="ai-provider-info">
-              <span className="ai-label">AI Provider:</span>
-              <span className="ai-provider">{getProviderDisplayName(aiStatus.provider)}</span>
-              <span className={`ai-status-indicator ${aiStatus.available ? 'online' : 'offline'}`}>
-                {aiStatus.available ? '🟢 Ready' : '🔴 Offline'}
-              </span>
-            </div>
+        <div className="ai-configuration">
+          <div className="ai-provider-selector">
+            <label>AI Provider:</label>
+            <select value={selectedProvider} onChange={(e) => setSelectedProvider(e.target.value)}>
+              <option value="openai">🌐 OpenAI</option>
+              <option value="ollama">🏠 Ollama (Local)</option>
+              <option value="lmstudio">🖥️ LM Studio (Local)</option>
+            </select>
           </div>
-        )}
+
+          <div className="ai-model-selector">
+            <label>Model:</label>
+            <select value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)}>
+              {availableModels[selectedProvider]?.map((model) => (
+                <option key={model} value={model}>{model}</option>
+              ))}
+            </select>
+          </div>
+        </div>
         
         <div className="data-type-selector">
           <label>Data Type:</label>

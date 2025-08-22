@@ -7,16 +7,24 @@ class AIService {
     this.initializeProvider();
   }
 
+  // Set provider and model dynamically
+  setProvider(provider, model = null) {
+    this.provider = provider;
+    this.currentModel = model;
+    this.initializeProvider();
+  }
+
   initializeProvider() {
     switch (this.provider) {
       case 'openai':
         this.openai = new OpenAI({
           apiKey: process.env.OPENAI_API_KEY
         });
+        this.model = this.currentModel || process.env.OPENAI_MODEL || 'gpt-3.5-turbo';
         break;
       case 'ollama':
         this.ollamaUrl = process.env.OLLAMA_URL || 'http://localhost:11434';
-        this.ollamaModel = process.env.OLLAMA_MODEL || 'llama2';
+        this.ollamaModel = this.currentModel || process.env.OLLAMA_MODEL || 'llama2';
         break;
       case 'lmstudio':
         this.lmstudioUrl = process.env.LMSTUDIO_URL || 'http://localhost:1234';
@@ -110,7 +118,7 @@ Focus on detailed baseball analysis, player evaluation, and strategic organizati
 
   async analyzeWithOpenAI(prompt) {
     const response = await this.openai.chat.completions.create({
-      model: process.env.OPENAI_MODEL || 'gpt-3.5-turbo',
+      model: this.model,
       messages: [
         {
           role: 'system',
